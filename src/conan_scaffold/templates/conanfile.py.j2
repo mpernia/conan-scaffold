@@ -1,0 +1,135 @@
+from conan import ConanFile
+{% if build_system == "cmake" %}
+from conan.tools.cmake import CMake, CMakeLayout, CMakeToolchain
+{% elif build_system == "meson" %}
+from conan.tools.meson import MesonToolchain, Meson
+{% elif build_system == "autotools" %}
+from conan.tools.autotools import AutotoolsToolchain, Autotools
+{% endif %}
+from conan.tools.files import copy, get, rmdir
+from conan.tools.build import check_min_cppstd
+from conan.tools.scm import Version
+from conan.tools.layout import basic_layout
+import os
+
+required_conan_version = ">=2.0"
+
+
+class {{ class_name }}Conan(ConanFile):
+    name = "{{ name }}"
+    license = "{{ license }}"
+    url = "{{ repo_url }}"
+    homepage = "{{ homepage }}"
+    description = "{{ description }}"
+    topics = ({{ topics | map('quote') | join(', ') }})
+{% if build_system == "header-only" %}
+    package_type = "header-library"
+    settings = "os", "arch", "compiler", "build_type"
+{% else %}
+    package_type = "library"
+    settings = "os", "arch", "compiler", "build_type"
+    options = {
+        "shared": [True, False],
+        "fPIC": [True, False],
+    }
+    default_options = {
+        "shared": False,
+        "fPIC": True,
+    }
+{% endif %}
+
+{% if build_system != "header-only" %}
+    def config_options(self):
+        if self.settings.os == "Windows":
+            del self.options.fPIC
+
+    def configure(self):
+        if self.options.shared:
+            self.options.rm_safe("fPIC")
+
+    def layout(self):
+        basic_layout(self, src_folder="src")
+
+    def requirements(self):
+        pass
+
+    def validate(self):
+        check_min_cppstd(self, "11")
+
+    def source(self):
+        get(self, **self.conan_data["sources"][self.version],
+            destination=self.source_folder, strip_root=True)
+
+{% endif %}
+{% if build_system == "cmake" %}
+    def generate(self):
+        tc = CMakeToolchain(self)
+        tc.generate()
+
+    def build(self):
+        cmake = CMake(self)
+        cmake.configure()
+        cmake.build()
+
+    def package(self):
+        copy(self, "LICENSE*", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
+        cmake = CMake(self)
+        cmake.install()
+
+{% elif build_system == "meson" %}
+    def generate(self):
+        mt = MesonToolchain(self)
+        mt.generate()
+
+    def build(self):
+        meson = Meson(self)
+        meson.configure()
+        meson.build()
+
+    def package(self):
+        copy(self, "LICENSE*", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
+        meson = Meson(self)
+        meson.install()
+
+{% elif build_system == "autotools" %}
+    def generate(self):
+        tc = AutotoolsToolchain(self)
+        tc.generate()
+
+    def build(self):
+        autotools = Autotools(self)
+        autotools.configure()
+        autotools.make()
+
+    def package(self):
+        copy(self, "LICENSE*", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
+        self.run("make install")
+
+{% elif build_system == "header-only" %}
+    def package(self):
+        copy(self, "{{ header_name }}",
+             src=self.source_folder,
+             dst=os.path.join(self.package_folder, "include"))
+
+    def package_info(self):
+        self.cpp_info.bindirs = []
+        self.cpp_info.libdirs = []
+
+{% else %}
+    # Unknown build system — fallback with make
+    def build(self):
+        self.output.warning("Unknown build system, trying make")
+        self.run("make")
+
+    def package(self):
+        copy(self, "LICENSE*", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
+
+{% endif %}
+{% if build_system == "cmake" or build_system == "meson" or build_system == "autotools" %}
+    def package_info(self):
+        self.cpp_info.libs = ["{{ lib_name }}"]
+        if self.settings.os in ["Linux", "FreeBSD"]:
+            self.cpp_info.system_libs.append("m")
+        if not self.options.shared:
+            self.cpp_info.defines.append("{{ name | upper }}_STATIC_DEFINE")
+{% endif %}

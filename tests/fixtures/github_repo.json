@@ -1,0 +1,23 @@
+{
+  "id": 123456789,
+  "name": "json",
+  "full_name": "nlohmann/json",
+  "private": false,
+  "owner": {
+    "login": "nlohmann",
+    "id": 15972039,
+    "avatar_url": "https://avatars.githubusercontent.com/u/15972039?v=4"
+  },
+  "description": "JSON for Modern C++",
+  "homepage": "https://json.nlohmann.me",
+  "license": {
+    "key": "mit",
+    "name": "MIT License",
+    "spdx_id": "MIT",
+    "url": "https://api.github.com/licenses/mit"
+  },
+  "topics": ["json", "parser", "c++", "header-only", "modern-cpp"],
+  "default_branch": "develop",
+  "stargazers_count": 42000,
+  "language": "C++"
+}

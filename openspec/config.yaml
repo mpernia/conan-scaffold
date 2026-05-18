@@ -1,0 +1,63 @@
+# openspec/config.yaml
+schema: spec-driven
+
+context: |
+  Tech stack: Python 3.13.5 (CLI tool via pipx)
+  Architecture: TBD — new project for scaffolding Conan Center recipes
+  Testing: Not yet configured (no test runner detected; project is empty)
+  Style: TBD — project convention not yet established
+
+rules:
+  proposal:
+    - Include rollback plan for risky changes
+  specs:
+    - Use Given/When/Then for scenarios
+    - Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)
+  design:
+    - Include sequence diagrams for complex flows
+    - Document architecture decisions with rationale
+  tasks:
+    - Group by phase, use hierarchical numbering
+    - Keep tasks completable in one session
+  apply:
+    - Follow existing code patterns
+    tdd: false
+    test_command: ""
+  verify:
+    test_command: ""
+    build_command: ""
+    coverage_threshold: 0
+  archive:
+    - Warn before merging destructive deltas
+
+completed_changes:
+  - name: conan-scaffold-tool
+    archived_at: 2026-05-18
+    archive_path: openspec/changes/archive/2026-05-18-conan-scaffold-tool/
+    intent: CLI that generates complete conan-center-index recipe scaffolds from a GitHub URL, validates them, and optionally opens a PR.
+    specs:
+      - recipe-scaffold
+      - recipe-validate
+      - recipe-create
+      - cci-pr
+    tasks_total: 11
+    tasks_complete: 11
+    tests_passed: 78
+    tests_failed: 0
+    verdict: PASS_WITH_WARNINGS
+  - name: conan-scaffold-extensions
+    archived_at: 2026-05-18
+    archive_path: openspec/changes/archive/2026-05-18-conan-scaffold-extensions/
+    intent: Extend conan-scaffold with build system detection, multi-version support, GitLab/Bitbucket providers, and custom PR templates.
+    specs:
+      - build-system-detect
+      - multi-version
+      - gitlab-bitbucket-provider
+      - pr-template-custom
+      - recipe-scaffold
+      - cci-pr
+    tasks_total: 23
+    tasks_complete: 23
+    tests_passed: 261
+    tests_failed: 0
+    verdict: PASS_WITH_WARNINGS

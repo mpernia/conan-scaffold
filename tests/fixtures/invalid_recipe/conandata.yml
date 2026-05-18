@@ -1,0 +1,4 @@
+sources:
+  "not-semver":
+    url: "https://example.com/source.tar.gz"
+    sha256: "0000000000000000000000000000000000000000000000000000000000000000"

@@ -1,0 +1,1 @@
+recursive-include src/conan_scaffold/templates *

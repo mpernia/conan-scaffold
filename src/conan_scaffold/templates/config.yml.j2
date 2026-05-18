@@ -1,0 +1,11 @@
+{% if versions is mapping %}
+versions:
+{% for ver in versions.keys() %}
+  "{{ ver }}":
+    folder: all
+{% endfor %}
+{% else %}
+versions:
+  "{{ version }}":
+    folder: all
+{% endif %}

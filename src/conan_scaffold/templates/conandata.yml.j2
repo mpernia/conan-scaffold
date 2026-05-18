@@ -1,0 +1,13 @@
+{% if versions is mapping %}
+sources:
+{% for ver, data in versions.items() %}
+  "{{ ver }}":
+    url: {{ data.url }}
+    sha256: {{ data.sha256 }}
+{% endfor %}
+{% else %}
+sources:
+  "{{ version }}":
+    url: {{ url }}
+    sha256: {{ sha256 }}
+{% endif %}
